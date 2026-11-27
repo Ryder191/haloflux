@@ -1,30 +1,31 @@
-# HALOFLUX
+# HALOFLUX · Magpie Edition
 
 > RYDER CODE / Ms MAIKEBAIs CAT
 
 **English** | [中文](#中文说明)
 
-A full-screen, beat-driven sci-fi data visualization — a woven light-field core, a rotating ring of micro data panels, and layered beams bursting outward. Pure native Canvas, single HTML file, zero dependencies.
+A noncommercial fork of [HALOFLUX by Ryder191](https://github.com/Ryder191/haloflux), with a local Magpie usage dashboard built into the Wallpaper Engine edition. It retains the original Canvas halo and adds real request and Token stats, a Token-driven particle field, and two configurable heatmaps.
 
 > **Noncommercial use only. Any commercial use is strictly prohibited.** Free for personal study, hobby projects and private entertainment. See [License](#license).
 >
 > **Sharing a video or screenshot? You must put the source link in your caption:** `https://github.com/Ryder191/haloflux`
 
-![preview](preview.png)
+![Original HALOFLUX visual preview](preview.png)
 
 ## Files
 
 | File | Description |
 |---|---|
-| `lab.html` | Desktop console edition (best at 16:9 full screen) |
-| `mobile.html` | Mobile-compatible edition (portrait/landscape adaptive, lighter particle load) |
+| `lab.html` | Desktop browser edition (best at 16:9; optional local Magpie HUD) |
+| `mobile.html` | Adaptive mobile browser edition (lighter particle load; demo on a phone) |
 | `index.html` | Entry page: opens `mobile.html` on touch devices, `lab.html` otherwise |
 | `audio/sw421k.mp3` | Background music (see Credits) |
-| `wallpaper/` | Wallpaper Engine / Lively Wallpaper edition (see below) |
+| `wallpaper/` | Wallpaper Engine edition, including the Magpie HUD and local collector |
+| `install-wallpaper.ps1` | Windows installer for the wallpaper and collector |
 
 Showcase video: https://b23.tv/mBUoC3r
 
-Steam Workshop (Wallpaper Engine): pending review — meanwhile, install it manually in one minute (see [Desktop wallpaper](#desktop-wallpaper)).
+This fork is distributed here as source, not as a Steam Workshop item.
 
 ## Usage
 
@@ -46,13 +47,13 @@ Everyone who opens the page gets the baked-in default look ("我的默认").
 
 ## Desktop wallpaper
 
-The `wallpaper/` folder is a ready-to-use **Wallpaper Engine** web wallpaper (`project.json` + `index.html`). No mouse UI, works offline, pauses (visuals and music) when a fullscreen app covers it.
+The `wallpaper/` folder is a **Wallpaper Engine** web project. For live data on Windows, install Wallpaper Engine and Node.js, and use Magpie on the same PC. From the downloaded or cloned fork, run `pwsh -NoProfile -File .\install-wallpaper.ps1`. The script copies the project, starts the collector, registers it to run at sign-in, and requests that Wallpaper Engine apply the wallpaper. It updates an existing local `HALOFLUX` project in place.
 
 **Wallpaper Engine — manual install (no Workshop needed):**
 
-1. Download **[HALOFLUX-wallpaper-engine.zip](https://github.com/Ryder191/haloflux/releases/latest/download/HALOFLUX-wallpaper-engine.zip)** and unzip it.
+1. Download this fork using **Code → Download ZIP**, and unzip it. Use the fork's `wallpaper/` directory and keep the root `LICENSE` with the copied project.
 2. In your Steam Library, right-click *Wallpaper Engine* → *Manage* → *Browse local files*, then open `projects\myprojects` (create `myprojects` if it does not exist).
-3. Put the whole `HALOFLUX` folder inside, so the path is `...\wallpaper_engine\projects\myprojects\HALOFLUX\project.json` (no extra nested folder).
+3. Copy `wallpaper/` as `HALOFLUX`, so the resulting path is `projects\myprojects\HALOFLUX\project.json`. For live data, run `node .\wallpaper\magpie-telemetry.mjs` from the fork in a separate terminal, or use the installer above.
 4. Fully quit Wallpaper Engine (tray icon → *Quit*) and start it again. HALOFLUX appears in the *Installed* list — click it to apply.
 
 You can also open it in the Wallpaper Engine editor to tweak it: *Open Wallpaper* → *Open from file* → pick `HALOFLUX\project.json`.
@@ -67,9 +68,14 @@ Anything else is not permitted. See [LICENSE](LICENSE).
 
 Other options:
 
-- **Lively Wallpaper** (free): *Add wallpaper* → URL `https://ryder191.github.io/haloflux/wallpaper/`.
-- **Steam Workshop**: the listing is pending review; this section will link to it once it is public.
-- Settings: visual preset, tempo, ring speed (both default to a calm 0.6), auto camera on/off and camera intensity, glow, beam glow, scanlines, UI panels on/off (off = halo only), music on/off and volume.
+- The upstream Lively Wallpaper URL is the original visual edition, not this Magpie integration.
+- Wallpaper Engine properties include Chinese/English, request pulses, taskbar clearance, traffic (15/30 min, 1/2/6 h), and model activity (6/12/24 h). The 24 h matrix is the current calendar day; shorter windows roll through the current hour.
+
+### Local Magpie Data
+
+The bundled Node.js collector is a separate local process. It reads `~/.config/magpie/usage.jsonl` without modifying it and serves usage summaries on `127.0.0.1:17425`. Keep that endpoint on the same PC; it is unauthenticated. No log files or credentials are included in this repository.
+
+`index.html`, `lab.html`, and `mobile.html` open in demo mode by default. To opt into live data, open a **local file** on the collector's PC with `?magpie=1&lang=en&trafficMin=60&matrixHours=12`. If the initial connection fails, the original demo remains visible. A phone or a hosted page does not connect to your PC's loopback endpoint.
 
 ## Community
 
@@ -102,7 +108,7 @@ Versions published before 2026-10-26 were released under MIT; from 2026-10-26 on
 
 ## 中文说明
 
-一个全屏、节拍驱动的科幻数据可视化：中心是编织状的光场核心，外面是一圈由微型数据面板组成的旋转圆环，环外有多层向外迸发的光束。纯原生 Canvas，单个 HTML 文件，零依赖。
+这是基于 [Ryder191 的 HALOFLUX](https://github.com/Ryder191/haloflux) 修改的非商业版本。保留原作的节拍、光环和光束，在 Wallpaper Engine 版加入 Magpie 真实调用与 Token 用量、请求联动粒子场及两张可调区间的热力图。
 
 > **仅限非商业用途，严格禁止任何商业用途。** 个人学习、兴趣项目、个人娱乐可免费使用。详见[许可证](#许可证)。
 >
@@ -112,15 +118,16 @@ Versions published before 2026-10-26 were released under MIT; from 2026-10-26 on
 
 | 文件 | 说明 |
 |---|---|
-| `lab.html` | 桌面控制台版（16:9 全屏效果最佳） |
-| `mobile.html` | 移动端兼容版（横竖屏自适应，粒子负载更轻） |
+| `lab.html` | 桌面网页版（推荐 16:9，可选接入本机 Magpie） |
+| `mobile.html` | 移动网页版（横竖屏自适应，手机上默认播放演示） |
 | `index.html` | 入口页：触屏设备自动打开 `mobile.html`，其他设备打开 `lab.html` |
 | `audio/sw421k.mp3` | 背景音乐（见「致谢」） |
-| `wallpaper/` | 动态壁纸版（Wallpaper Engine / Lively Wallpaper，见下文） |
+| `wallpaper/` | Wallpaper Engine 动态壁纸、Magpie 面板及本机采集器 |
+| `install-wallpaper.ps1` | Windows 壁纸与采集器安装脚本 |
 
 演示视频：https://b23.tv/mBUoC3r
 
-Steam 创意工坊（Wallpaper Engine 壁纸）：审核中。现在可以先手动安装，一分钟搞定（见[桌面动态壁纸](#桌面动态壁纸)）。
+本 Fork 在 GitHub 公开源码，不是 Steam 创意工坊条目。
 
 ### 使用方法
 
@@ -142,13 +149,13 @@ Steam 创意工坊（Wallpaper Engine 壁纸）：审核中。现在可以先手
 
 ### 桌面动态壁纸
 
-`wallpaper/` 目录就是一个可以直接使用的 **Wallpaper Engine** 网页壁纸（`project.json` + `index.html`）：没有鼠标界面、离线可用，被全屏程序遮挡时画面和音乐都会自动暂停。
+`wallpaper/` 是 **Wallpaper Engine** 网页壁纸项目。要显示真实数据，请在同一台 Windows 电脑安装 Wallpaper Engine、Node.js 并运行 Magpie。在下载或克隆后的仓库目录运行 `pwsh -NoProfile -File .\install-wallpaper.ps1`。脚本会复制壁纸、启动采集器、注册登录自启并请求应用壁纸，已有同名 `HALOFLUX` 本地项目会就地更新。
 
 **Wallpaper Engine 手动安装（不需要创意工坊）：**
 
-1. 下载 **[HALOFLUX-wallpaper-engine.zip](https://github.com/Ryder191/haloflux/releases/latest/download/HALOFLUX-wallpaper-engine.zip)** 并解压。
+1. 在本 Fork 点 **Code → Download ZIP** 并解压，使用其中的 `wallpaper/` 目录，复制时一并保留根目录的 `LICENSE`。
 2. 在 Steam 库里右键 *Wallpaper Engine* → *管理* → *浏览本地文件*，进入 `projects\myprojects` 文件夹（没有 `myprojects` 就新建一个）。
-3. 把整个 `HALOFLUX` 文件夹放进去，最终路径应为 `...\wallpaper_engine\projects\myprojects\HALOFLUX\project.json`（不要多套一层文件夹）。
+3. 将 `wallpaper/` 复制为 `HALOFLUX`，保证路径是 `projects\myprojects\HALOFLUX\project.json`。如需真实数据，在仓库目录另开终端运行 `node .\wallpaper\magpie-telemetry.mjs`，或直接使用上述安装脚本。
 4. 完全退出 Wallpaper Engine（右下角托盘图标右键 → *退出*），再重新打开，在「已安装」列表里找到 HALOFLUX，点击即可应用。
 
 也可以在 Wallpaper Engine 编辑器里打开它来改：*打开壁纸* → *从文件打开* → 选择 `HALOFLUX\project.json`。
@@ -163,9 +170,14 @@ Steam 创意工坊（Wallpaper Engine 壁纸）：审核中。现在可以先手
 
 其他方式：
 
-- **Lively Wallpaper**（免费）：添加壁纸 → 输入网址 `https://ryder191.github.io/haloflux/wallpaper/`。
-- **Steam 创意工坊**：审核中，公开后会在这里放上链接。
-- 可调设置：视觉预设、节拍速度、圆环转速（两者默认都是舒缓的 0.6）、自动运镜开关和运镜幅度、柔光、光束辉光、扫描线、界面面板开关（关闭后只留光环）、背景音乐开关和音量。
+- 上游 Lively Wallpaper 网页地址是原版视觉效果，不包含本 Fork 的 Magpie 功能。
+- Wallpaper Engine 属性可切换中英文、请求脉冲和任务栏避让，也可设置流量图（15/30 分钟、1/2/6 小时）和模型矩阵（6/12/24 小时）。24 小时矩阵显示当天，较短区间滚动到当前小时。
+
+#### 本机 Magpie 数据
+
+仓库内的 Node.js 采集器独立运行，只读 `~/.config/magpie/usage.jsonl`，并在 `127.0.0.1:17425` 提供用量摘要。接口不带身份验证，请仅保留在本机，不要对外转发。仓库不包含个人日志或凭据。
+
+`index.html`、`lab.html` 和 `mobile.html` 默认播放演示。要接入真实数据，在运行采集器的同一台电脑打开本地 HTML 文件，附加 `?magpie=1&lang=zh&trafficMin=60&matrixHours=12`；首次连接失败时保留演示。手机和托管网页不会连接到你电脑的本机接口。
 
 ### 社区作品
 

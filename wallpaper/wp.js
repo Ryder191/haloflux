@@ -25,7 +25,20 @@
     showui: true,
     scanlines: true,
     music: true,
-    volume: 55
+    volume: 55,
+    magpie: true,
+    magpieUrl: 'http://127.0.0.1:17425/api/magpie/stats',
+    magpiePulse: true,
+    taskbarPad: 56,
+    trafficWindow: 30,
+    matrixHours: 24,
+    magpieLang: (function () {
+      try {
+        const q = new URLSearchParams(window.location.search).get('lang');
+        if (q === 'en' || q === 'zh') return q;
+      } catch (e) { }
+      return 'zh';
+    })()
   };
   const P = { ...DEFAULTS };
   let wired = false;
@@ -50,6 +63,7 @@
   function applyUI() {
     const app = document.querySelector('.app');
     const show = !!P.showui;
+    document.documentElement.style.setProperty('--taskbar-pad', Math.max(0, Math.round(P.taskbarPad)) + 'px');
     // 不能用 display:none：面板里的小画布尺寸归零会让绘制循环卡死。
     // 改为脱离布局 + 不可见，尺寸保持不变。
     document.querySelectorAll('header, .panels').forEach(el => {
@@ -73,7 +87,19 @@
     window.__bgm.setVol(P.volume);
   }
 
-  function applyAll() { applyParams(); applyUI(); applyAudio(); }
+  function applyMagpie() {
+    if (!window.__magpieHud) return;
+    window.__magpieHud.configure({
+      enabled: P.magpie,
+      url: P.magpieUrl,
+      pulseOnCall: P.magpiePulse,
+      lang: P.magpieLang,
+      trafficMinutes: P.trafficWindow,
+      matrixHours: P.matrixHours
+    });
+  }
+
+  function applyAll() { applyParams(); applyUI(); applyAudio(); applyMagpie(); }
 
   /* ---------- Wallpaper Engine 回调 ---------- */
   window.wallpaperPropertyListener = {
@@ -90,6 +116,24 @@
       if (props.scanlines) P.scanlines = props.scanlines.value !== false;
       if (props.music) P.music = props.music.value !== false;
       if (props.volume) P.volume = num(props.volume.value, DEFAULTS.volume);
+      if (props.magpie) P.magpie = props.magpie.value !== false;
+      if (props.magpie_url && typeof props.magpie_url.value === 'string' && props.magpie_url.value.trim()) {
+        P.magpieUrl = props.magpie_url.value.trim();
+      }
+      if (props.magpie_pulse) P.magpiePulse = props.magpie_pulse.value !== false;
+      if (props.taskbar_pad) P.taskbarPad = num(props.taskbar_pad.value, DEFAULTS.taskbarPad);
+      if (props.traffic_window && props.traffic_window.value != null) {
+        const tv = Number(props.traffic_window.value);
+        if (isFinite(tv) && tv >= 10) P.trafficWindow = tv;
+      }
+      if (props.matrix_hours && props.matrix_hours.value != null) {
+        const mv = Number(props.matrix_hours.value);
+        if (isFinite(mv) && mv >= 4) P.matrixHours = mv;
+      }
+      if (props.magpie_lang && typeof props.magpie_lang.value === 'string') {
+        const lv = props.magpie_lang.value.toLowerCase();
+        if (lv === 'zh' || lv === 'en') P.magpieLang = lv;
+      }
       wired = true;
       applyAll();
     },
