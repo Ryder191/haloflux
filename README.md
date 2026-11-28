@@ -1,209 +1,125 @@
 # HALOFLUX · Magpie Edition
 
-> RYDER CODE / Ms MAIKEBAIs CAT
+> 基于 [HALOFLUX by Ryder191](https://github.com/Ryder191/haloflux) 修改的 Magpie 实时 Token 监控仪表盘（支持 Wallpaper Engine 动态壁纸与本地网页版）
 
 **中文** | [English](#english)
 
-## 中文说明
+![HALOFLUX Preview](preview.png)
 
-这是基于 [Ryder191 的 HALOFLUX](https://github.com/Ryder191/haloflux) 修改的非商业版本。保留原作的节拍、光环和光束，在 Wallpaper Engine 版加入 Magpie 真实调用与 Token 用量、请求联动粒子场及两张可调区间的热力图。
+> 仅限非商业用途（[PolyForm Noncommercial 1.0.0](LICENSE)）。分享视频或截图请注明原作来源：`https://github.com/Ryder191/haloflux`。
 
-> **仅限非商业用途，严格禁止任何商业用途。** 个人学习、兴趣项目、个人娱乐可免费使用。详见[许可证](#许可证)。
->
-> **分享视频或截图，必须在文案里注明开源地址：** `https://github.com/Ryder191/haloflux`
+## 主要特性
 
-### 文件
+- **全盘真实遥测**：顶部 KPI、光环浮标、实时调用流、调用明细、今日模型占比、近期输出速率均直连本机 Magpie 实时刷新。
+- **请求联动视觉**：新请求完成时触发主光环光束脉冲与波形尖峰；`TOKEN 流体场` 按真实速率与 Token 构成驱动粒子流速与状态灯（待机 / 活跃 / 高峰）。
+- **可调时间区间**：`流量 / 延迟热力图`（15 分钟 ~ 6 小时）与 `模型活跃矩阵`（6 / 12 / 24 小时）均可在壁纸属性栏实时切换。
+- **开箱即用**：内置中英文切换、Windows 底部任务栏避让滑块与本地采集器开机自启。
 
-| 文件 | 说明 |
+## 快速安装（Wallpaper Engine 版）
+
+**环境要求**：Windows + Wallpaper Engine + Node.js + 本机运行的 Magpie。
+
+1. 前往 [Releases](https://github.com/spake404/haloflux/releases/latest) 下载 `HALOFLUX-Magpie-Wallpaper-Engine-*.zip` 并解压。
+2. 在解压目录运行：
+
+```powershell
+pwsh -NoProfile -File .\install-wallpaper.ps1
+```
+
+脚本会自动把壁纸同步到 Wallpaper Engine、启动本机采集器、注册登录自启并应用壁纸。
+
+<details>
+<summary>手动安装 / 壁纸可调属性</summary>
+
+- **手动安装**：将 `wallpaper/` 复制为 `<Wallpaper Engine>\projects\myprojects\HALOFLUX`，启动采集器 `node .\wallpaper\magpie-telemetry.mjs`，重启 Wallpaper Engine 后在「已安装」中应用。
+- **壁纸属性**：支持中英文切换、请求脉冲开关、底部任务栏避让（`0–120px`）、流量热力图区间（15m / 30m / 1h / 2h / 6h）、模型活跃矩阵区间（6h / 12h / 24h），以及原版视觉预设、节拍、运镜与 BGM 控制。
+
+</details>
+
+## 文件与版本
+
+| 路径 | 说明 |
 |---|---|
-| `lab.html` | 桌面网页版（推荐 16:9，可选接入本机 Magpie） |
-| `mobile.html` | 移动网页版（横竖屏自适应，手机上默认播放演示） |
-| `index.html` | 入口页：触屏设备自动打开 `mobile.html`，其他设备打开 `lab.html` |
-| `audio/sw421k.mp3` | 背景音乐（见「致谢」） |
-| `wallpaper/` | Wallpaper Engine 动态壁纸、Magpie 面板及本机采集器 |
-| `install-wallpaper.ps1` | Windows 壁纸与采集器安装脚本 |
+| `wallpaper/` | **Wallpaper Engine 动态壁纸版**（含 Magpie HUD 与本机采集器） |
+| `install-wallpaper.ps1` | Windows 一键安装与自启脚本 |
+| `lab.html` | 桌面浏览器版（支持完整 Magpie 实时功能；`F` 全屏、`C` 调参、`M` 开关音乐） |
+| `mobile.html` | 移动端浏览器版（横竖屏自适应、轻量粒子，本机打开同样支持 `?magpie=1`） |
+| `index.html` | 自动入口：触屏设备跳转 `mobile.html`，桌面端跳转 `lab.html` |
+| `audio/sw421k.mp3` | 背景音乐（CC0，见致谢） |
 
-演示视频：https://b23.tv/mBUoC3r
+网页版默认播放原版演示；只要本机已启动采集器（`node .\wallpaper\magpie-telemetry.mjs`），在浏览器直接打开本地 HTML 文件并加上 `?magpie=1` 即可启用与壁纸版相同的全部实时面板、粒子场和可调区间热力图：
 
-本 Fork 在 GitHub 公开源码，不是 Steam 创意工坊条目。
+```text
+file:///.../lab.html?magpie=1&lang=zh&trafficMin=60&matrixHours=12
+```
 
-### 使用方法
+## 本地数据与隐私
 
-- 用 Edge / Chrome / Safari 直接打开 HTML 文件即可。
-- **双击**画面或按 **F** 键：切换全屏。
-- 点击右上角 **CONSOLE** 或按 **C** 键：打开实时调参面板（56 个参数：节拍速度、圆环转速、光束层、辉光、景深……）。
-- 设置可**导出 / 导入**为 JSON；点击**保存为默认**，会把当前调整保存在本机浏览器中。
-- 在网址后加 `?preset=a` / `?preset=b`，可切换到内置的 A（暗底）/ B（亮线）预设。
-- **背景音乐**默认开启。浏览器在用户首次交互前会禁止播放声音，所以 BGM 按钮会显示 *CLICK / TAP TO PLAY*，任意点击、轻触或按键即可开始播放。点击 **BGM** 按钮或按 **M** 键开关音乐，用旁边的滑块调节音量（每个浏览器会记住各自的设置）。在 iPhone 上，即使打开了静音开关也能播放音乐（iOS 17 及以上）。
+本机采集器（`wallpaper/magpie-telemetry.mjs`）仅以只读方式解析 `~/.config/magpie/usage.jsonl`，并在 `127.0.0.1:17425` 提供统计摘要。数据完全留在本地，不上传任何云端；接口无鉴权，请勿对外网暴露。
 
-所有打开页面的人看到的都是内置的默认外观（「我的默认」）。
+## 致谢与许可证
 
-### 亮点
-
-- 不均匀的节拍时钟驱动一切，没有任何东西是匀速运动的。
-- 圆环转动带有卡顿急停、快速冲刺和缓慢漂移；内含 12 种预渲染的微型数据块。
-- 环外光束共 5 层叠加（远景 / 中景 / 主层 / 近景 / 回弹波浪），光束根部始终连着圆环。
-- 自动运镜，7 个镜头间带推近效果。
-
-### 桌面动态壁纸
-
-`wallpaper/` 是 **Wallpaper Engine** 网页壁纸项目。要显示真实数据，请在同一台 Windows 电脑安装 Wallpaper Engine、Node.js 并运行 Magpie。在下载或克隆后的仓库目录运行 `pwsh -NoProfile -File .\install-wallpaper.ps1`。脚本会复制壁纸、启动采集器、注册登录自启并请求应用壁纸，已有同名 `HALOFLUX` 本地项目会就地更新。
-
-**Wallpaper Engine 手动安装（不需要创意工坊）：**
-
-1. 在本 Fork 点 **Code → Download ZIP** 并解压，使用其中的 `wallpaper/` 目录，复制时一并保留根目录的 `LICENSE`。
-2. 在 Steam 库里右键 *Wallpaper Engine* → *管理* → *浏览本地文件*，进入 `projects\myprojects` 文件夹（没有 `myprojects` 就新建一个）。
-3. 将 `wallpaper/` 复制为 `HALOFLUX`，保证路径是 `projects\myprojects\HALOFLUX\project.json`。如需真实数据，在仓库目录另开终端运行 `node .\wallpaper\magpie-telemetry.mjs`，或直接使用上述安装脚本。
-4. 完全退出 Wallpaper Engine（右下角托盘图标右键 → *退出*），再重新打开，在「已安装」列表里找到 HALOFLUX，点击即可应用。
-
-也可以在 Wallpaper Engine 编辑器里打开它来改：*打开壁纸* → *从文件打开* → 选择 `HALOFLUX\project.json`。
-
-**转发到 Steam 创意工坊（或其他壁纸平台）**，必须同时满足：
-
-- 在**物品简介里**写明作者和来源：`原作：HALOFLUX，作者 Ryder191（RYDER CODE / Ms MAIKEBAIs CAT）`（bilibili 发布分享请 @麦克白夫人的猫，抖音分享请 @Grand】Ryder）、`来源：https://github.com/Ryder191/haloflux`（附带的 `project.json` 简介里已经写好这几行，保留即可）；
-- 不得冒充为自己的作品，修改版须注明「基于 HALOFLUX 修改」；
-- **不得以任何形式盈利**：不能设为付费物品或付费门槛，不能附带打赏、赞助、捐助链接，不能投放广告、打包进付费合集或推广付费产品。
-
-不满足以上条件的转发一律不允许，详见 [LICENSE](LICENSE)。
-
-其他方式：
-
-- 上游 Lively Wallpaper 网页地址是原版视觉效果，不包含本 Fork 的 Magpie 功能。
-- Wallpaper Engine 属性可切换中英文、请求脉冲和任务栏避让，也可设置流量图（15/30 分钟、1/2/6 小时）和模型矩阵（6/12/24 小时）。24 小时矩阵显示当天，较短区间滚动到当前小时。
-
-#### 本机 Magpie 数据
-
-仓库内的 Node.js 采集器独立运行，只读 `~/.config/magpie/usage.jsonl`，并在 `127.0.0.1:17425` 提供用量摘要。接口不带身份验证，请仅保留在本机，不要对外转发。仓库不包含个人日志或凭据。
-
-`index.html`、`lab.html` 和 `mobile.html` 默认播放演示。要接入真实数据，在运行采集器的同一台电脑打开本地 HTML 文件，附加 `?magpie=1&lang=zh&trafficMin=60&matrixHours=12`；首次连接失败时保留演示。手机和托管网页不会连接到你电脑的本机接口。
-
-### 社区作品
-
-社区基于 HALOFLUX 制作的项目，由各自作者维护（非商业，沿用同一许可证）：
-
-- **[dsh-haloflux](https://github.com/Ke-wood/dsh-haloflux)**，作者 [@Ke-wood](https://github.com/Ke-wood)：DeepSeek Harness（DSH）插件，把 HALOFLUX 变成随当前会话实时变化的背景，并带设置页。
-  - ↳ **[Michael-ZAG/dsh-haloflux](https://github.com/Michael-ZAG/dsh-haloflux)**：Ke-wood 版的社区改进版（基于 v0.7.1），重做了 HUD 布局并增强了稳定性，由其作者独立维护。
-
-### 致谢
-
-音乐：The Cynic Project（cynicmusic）的 **"Synthwave 421k"**，出自 *Pixelsphere* 原声，以 **CC0** 协议发布于 [OpenGameArt](https://opengameart.org/users/cynicmusic)。
-
-### 许可证
-
-**Copyright (c) 2026 Ryder191（RYDER CODE / Ms MAIKEBAIs CAT），保留所有权利。**
-
-HALOFLUX 的源代码及其视听设计（画面构图、动态设计、节拍驱动的动画节奏、多层光束系统、圆环与数据面板图形、配色处理、界面布局及整体视觉风格）均为原创作品，受著作权法保护。
-
-按 [PolyForm Noncommercial License 1.0.0](LICENSE) 授权：
-
-- ✅ **非商业用途免费**：个人学习、兴趣项目、个人娱乐、研究与教学，可以使用、修改和分享。
-- ❌ **严格禁止任何商业用途**，包括但不限于：在公司内部或代表公司使用、集成到商业产品或服务、接单或有偿项目、出售本软件及其生成内容和衍生作品（付费壁纸、模板、素材、视频），以及商业广告推广。不提供商业授权。
-- 转载或二次创作时，必须保留版权声明，并注明 **「HALOFLUX by Ryder191（RYDER CODE / Ms MAIKEBAIs CAT）」** 及本仓库链接。
-- 转发到 Steam 创意工坊等壁纸平台，必须在物品简介中注明作者和本仓库，并且严禁任何形式的盈利（见[桌面动态壁纸](#桌面动态壁纸)）。
-- **在抖音、bilibili、小红书、TikTok、YouTube、X 等平台分享视频、录屏或截图，必须在作品文案、标题或简介里直接注明开源地址**（不能只写在评论区）：`来源：HALOFLUX，作者 Ryder191 - https://github.com/Ryder191/haloflux`。平台不让放链接时，写明 `GitHub：Ryder191/haloflux`。未注明来源的分享不在许可范围内，作者有权举报。欢迎 @ 作者：bilibili @麦克白夫人的猫，抖音 @Grand】Ryder。
-
-2026-10-26 之前发布的版本曾以 MIT 协议发布；自 2026-10-26 起，本项目仅按上述条款授权。附带的音乐（`audio/sw421k.mp3`）由原作者以 CC0 发布，不受本协议约束。
+- **原作**：[HALOFLUX](https://github.com/Ryder191/haloflux) by **Ryder191 (RYDER CODE / Ms MAIKEBAIs CAT)**，演示视频：https://b23.tv/mBUoC3r
+- **音乐**：The Cynic Project (cynicmusic) — *"Synthwave 421k"*（[OpenGameArt](https://opengameart.org/users/cynicmusic)，CC0）
+- **许可证**：沿用原作 [PolyForm Noncommercial License 1.0.0](LICENSE)。个人学习、研究与非商业分享免费；**严格禁止任何商业用途或盈利性二次分发**。转载、二创或转发到壁纸平台须保留版权声明并注明原作作者与链接（`https://github.com/Ryder191/haloflux`）。
 
 ---
 
 ## English
 
-A noncommercial fork of [HALOFLUX by Ryder191](https://github.com/Ryder191/haloflux), with a local Magpie usage dashboard built into the Wallpaper Engine edition. It retains the original Canvas halo and adds real request and Token stats, a Token-driven particle field, and two configurable heatmaps.
+A noncommercial fork of [HALOFLUX by Ryder191](https://github.com/Ryder191/haloflux) that turns both the Wallpaper Engine and local browser editions into a real-time **Magpie** token telemetry dashboard.
 
-> **Noncommercial use only. Any commercial use is strictly prohibited.** Free for personal study, hobby projects and private entertainment. See [License](#license).
->
-> **Sharing a video or screenshot? You must put the source link in your caption:** `https://github.com/Ryder191/haloflux`
+### Features
 
-![Original HALOFLUX visual preview](preview.png)
+- **Live Magpie Telemetry**: Top KPIs, halo callout, live request feed, call details, daily model share, and recent speed bars update from local Magpie usage logs.
+- **Reactive Visuals**: Incoming requests trigger ring beam pulses and waveform spikes; the token flow particle field reacts to live throughput, token mix, and activity state (`IDLE` / `ACTIVE` / `BURST`).
+- **Configurable Windows**: Switchable intervals for the **Traffic / Latency Heatmap** (`15m`–`6h`) and **Model Activity Matrix** (`6h` / `12h` / `24h`) right inside Wallpaper Engine properties.
+- **Ready for Daily Use**: Built-in Chinese/English toggle, Windows taskbar clearance slider, and logon autostart for the collector.
+
+### Quick Start (Wallpaper Engine)
+
+**Requirements**: Windows, Wallpaper Engine, Node.js, and Magpie on the same machine.
+
+1. Download `HALOFLUX-Magpie-Wallpaper-Engine-*.zip` from [Releases](https://github.com/spake404/haloflux/releases/latest) and extract it.
+2. Run in the extracted folder:
+
+```powershell
+pwsh -NoProfile -File .\install-wallpaper.ps1
+```
+
+The script copies the project into Wallpaper Engine, starts the local collector, registers logon autostart, and applies the wallpaper.
+
+<details>
+<summary>Manual Install & Properties</summary>
+
+- **Manual install**: Copy `wallpaper/` to `<Wallpaper Engine>\projects\myprojects\HALOFLUX`, run `node .\wallpaper\magpie-telemetry.mjs`, then restart Wallpaper Engine and apply `HALOFLUX`.
+- **Properties**: Language (`zh`/`en`), request pulse toggle, taskbar clearance (`0–120px`), traffic window (`15m`/`30m`/`1h`/`2h`/`6h`), model matrix window (`6h`/`12h`/`24h`), plus all original visual/BGM controls.
+
+</details>
 
 ### Files
 
-| File | Description |
+| Path | Description |
 |---|---|
-| `lab.html` | Desktop browser edition (best at 16:9; optional local Magpie HUD) |
-| `mobile.html` | Adaptive mobile browser edition (lighter particle load; demo on a phone) |
-| `index.html` | Entry page: opens `mobile.html` on touch devices, `lab.html` otherwise |
-| `audio/sw421k.mp3` | Background music (see Credits) |
-| `wallpaper/` | Wallpaper Engine edition, including the Magpie HUD and local collector |
-| `install-wallpaper.ps1` | Windows installer for the wallpaper and collector |
+| `wallpaper/` | **Wallpaper Engine edition** with Magpie HUD and local collector |
+| `install-wallpaper.ps1` | Windows installer & autostart script |
+| `lab.html` | Desktop browser edition (full Magpie telemetry via `?magpie=1`; `F` fullscreen, `C` console, `M` BGM) |
+| `mobile.html` | Mobile browser edition (adaptive layout, lighter particles; supports `?magpie=1` locally) |
+| `index.html` | Entry redirect (`mobile.html` on touch devices, `lab.html` otherwise) |
+| `audio/sw421k.mp3` | Background music (CC0) |
 
-Showcase video: https://b23.tv/mBUoC3r
+Browser editions run in demo mode by default. With the collector running (`node .\wallpaper\magpie-telemetry.mjs`), open a local HTML file on the same PC with `?magpie=1` to enable the full live dashboard, particle field, and configurable heatmaps:
 
-This fork is distributed here as source, not as a Steam Workshop item.
+```text
+file:///.../lab.html?magpie=1&lang=en&trafficMin=60&matrixHours=12
+```
 
-### Usage
+### Local Data & Privacy
 
-- Just open the HTML file in Edge / Chrome / Safari.
-- **Double-click** or press **F** — toggle full screen.
-- Click **CONSOLE** (top-right) or press **C** — open the live tuning panel (56 parameters: beat tempo, ring speed, beam layers, glow, depth...).
-- **Export / Import** settings as JSON. **Save as default** stores your tweak in the local browser.
-- URL `?preset=a` / `?preset=b` switches to the built-in A (dark) / B (bright) presets.
-- **Background music** is on by default. Browsers block sound until the first interaction, so the BGM button shows *CLICK / TAP TO PLAY* — any click, tap or key starts it. Toggle with the **BGM** button or **M**, set the volume with its slider (remembered per browser). On iPhone, music plays even with the silent switch on (iOS 17+).
+`wallpaper/magpie-telemetry.mjs` reads `~/.config/magpie/usage.jsonl` in read-only mode and serves summaries on `127.0.0.1:17425`. Everything stays local; do not expose this unauthenticated port externally.
 
-Everyone who opens the page gets the baked-in default look ("我的默认").
+### Credits & License
 
-### Highlights
-
-- Uneven beat clock drives everything — nothing moves at constant speed.
-- Ring rotates with stutter-stops, sprints and drifts; 12 kinds of pre-rendered micro data blocks.
-- 5 stacked outer beam layers (far / mid / main / near / bounce wave), roots always attached to the ring.
-- Auto camera with push-ins across 7 shots.
-
-### Desktop wallpaper
-
-The `wallpaper/` folder is a **Wallpaper Engine** web project. For live data on Windows, install Wallpaper Engine and Node.js, and use Magpie on the same PC. From the downloaded or cloned fork, run `pwsh -NoProfile -File .\install-wallpaper.ps1`. The script copies the project, starts the collector, registers it to run at sign-in, and requests that Wallpaper Engine apply the wallpaper. It updates an existing local `HALOFLUX` project in place.
-
-**Wallpaper Engine — manual install (no Workshop needed):**
-
-1. Download this fork using **Code → Download ZIP**, and unzip it. Use the fork's `wallpaper/` directory and keep the root `LICENSE` with the copied project.
-2. In your Steam Library, right-click *Wallpaper Engine* → *Manage* → *Browse local files*, then open `projects\myprojects` (create `myprojects` if it does not exist).
-3. Copy `wallpaper/` as `HALOFLUX`, so the resulting path is `projects\myprojects\HALOFLUX\project.json`. For live data, run `node .\wallpaper\magpie-telemetry.mjs` from the fork in a separate terminal, or use the installer above.
-4. Fully quit Wallpaper Engine (tray icon → *Quit*) and start it again. HALOFLUX appears in the *Installed* list — click it to apply.
-
-You can also open it in the Wallpaper Engine editor to tweak it: *Open Wallpaper* → *Open from file* → pick `HALOFLUX\project.json`.
-
-**Republishing on the Steam Workshop (or any wallpaper platform)** is allowed only if you:
-
-- credit the author and the source **in the item description**: `Original work: HALOFLUX by Ryder191 (RYDER CODE / Ms MAIKEBAIs CAT)` · `Source: https://github.com/Ryder191/haloflux` (the bundled `project.json` already contains these lines — keep them);
-- do not present it as your own, and mark modified versions as *modified from HALOFLUX*;
-- make **no profit of any kind**: no paid items, paywalls, donation / tip / sponsor links, ads, paid bundles, or promotion of paid products.
-
-Anything else is not permitted. See [LICENSE](LICENSE).
-
-Other options:
-
-- The upstream Lively Wallpaper URL is the original visual edition, not this Magpie integration.
-- Wallpaper Engine properties include Chinese/English, request pulses, taskbar clearance, traffic (15/30 min, 1/2/6 h), and model activity (6/12/24 h). The 24 h matrix is the current calendar day; shorter windows roll through the current hour.
-
-#### Local Magpie Data
-
-The bundled Node.js collector is a separate local process. It reads `~/.config/magpie/usage.jsonl` without modifying it and serves usage summaries on `127.0.0.1:17425`. Keep that endpoint on the same PC; it is unauthenticated. No log files or credentials are included in this repository.
-
-`index.html`, `lab.html`, and `mobile.html` open in demo mode by default. To opt into live data, open a **local file** on the collector's PC with `?magpie=1&lang=en&trafficMin=60&matrixHours=12`. If the initial connection fails, the original demo remains visible. A phone or a hosted page does not connect to your PC's loopback endpoint.
-
-### Community
-
-Projects built on HALOFLUX by the community, maintained by their own authors (noncommercial, under the same license):
-
-- **[dsh-haloflux](https://github.com/Ke-wood/dsh-haloflux)** by [@Ke-wood](https://github.com/Ke-wood): a DeepSeek Harness (DSH) plugin that turns HALOFLUX into a live background driven by the current agent session, with a settings page.
-  - ↳ **[Michael-ZAG/dsh-haloflux](https://github.com/Michael-ZAG/dsh-haloflux)**: a community improved version of Ke-wood's plugin (based on v0.7.1) with a reworked HUD layout and better stability, maintained by its own author.
-
-### Credits
-
-Music: **"Synthwave 421k"** by The Cynic Project (cynicmusic), from the *Pixelsphere* soundtrack — released under **CC0** on [OpenGameArt](https://opengameart.org/users/cynicmusic).
-
-### License
-
-**Copyright (c) 2026 Ryder191 (RYDER CODE / Ms MAIKEBAIs CAT). All rights reserved.**
-
-HALOFLUX — its source code and its audiovisual design (composition, motion design, beat-driven timing, layered beam system, ring and panel graphics, color treatment, layout and overall look and feel) — is an original work protected by copyright.
-
-Licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE):
-
-- ✅ **Free for noncommercial use**: personal study, hobby projects, private entertainment, research and teaching. You may use, modify and share it.
-- ❌ **Commercial use is strictly prohibited**, including use inside or on behalf of a company, integration into commercial products or services, client / paid work, selling the software or its outputs and derivatives (paid wallpapers, templates, assets, videos), and commercial advertising. No commercial licenses are offered.
-- When sharing or remixing, keep the copyright notice and credit **"HALOFLUX by Ryder191 (RYDER CODE / Ms MAIKEBAIs CAT)"** with a link to this repository.
-- Republishing on the Steam Workshop or other wallpaper platforms requires crediting the author and this repository in the item description, and no monetization of any kind (see [Desktop wallpaper](#desktop-wallpaper)).
-- **Sharing videos, screen recordings or screenshots** on Douyin, Bilibili, TikTok, YouTube, X or any other platform **must state the open-source link in the post itself** (caption / title / description, not only in comments): `Source: HALOFLUX by Ryder191 - https://github.com/Ryder191/haloflux`. If links are not allowed, write `GitHub: Ryder191/haloflux`. Posts without the source are not permitted and may be reported. Tagging the author is appreciated (Bilibili @麦克白夫人的猫, Douyin @Grand】Ryder).
-
-Versions published before 2026-10-26 were released under MIT; from 2026-10-26 on, this project is licensed only under the terms above. The bundled music (`audio/sw421k.mp3`) is CC0 by its author and is not covered by this license.
+- **Original Work**: [HALOFLUX](https://github.com/Ryder191/haloflux) by **Ryder191 (RYDER CODE / Ms MAIKEBAIs CAT)**
+- **Music**: *"Synthwave 421k"* by The Cynic Project ([OpenGameArt](https://opengameart.org/users/cynicmusic), CC0)
+- **License**: [PolyForm Noncommercial License 1.0.0](LICENSE). Free for noncommercial use only; **commercial use and monetization are strictly prohibited**. Keep attribution and link to `https://github.com/Ryder191/haloflux` when sharing or remixing.
