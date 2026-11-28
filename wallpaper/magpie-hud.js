@@ -402,10 +402,14 @@
   async function pollOnce() {
     if (!config.enabled || window.__wpPaused || inFlight) return;
     inFlight = true;
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const abortTimer = controller ? setTimeout(() => controller.abort(), 3000) : null;
     try {
       const sep = config.url.includes('?') ? '&' : '?';
       const reqUrl = `${config.url}${sep}trafficMin=${encodeURIComponent(config.trafficMinutes)}&matrixHours=${encodeURIComponent(config.matrixHours)}`;
-      const res = await fetch(reqUrl, { cache: 'no-store' });
+      const fetchOpts = { cache: 'no-store' };
+      if (controller) fetchOpts.signal = controller.signal;
+      const res = await fetch(reqUrl, fetchOpts);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       if (!data || !data.ok || data.fileExists === false) throw new Error('Usage data unavailable');
@@ -426,6 +430,7 @@
         renderOffline();
       }
     } finally {
+      if (abortTimer) clearTimeout(abortTimer);
       inFlight = false;
     }
   }

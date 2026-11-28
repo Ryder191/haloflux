@@ -446,7 +446,11 @@ function buildSnapshot(options = {}) {
   };
 }
 
-syncFromDisk(true);
+try {
+  syncFromDisk(true);
+} catch {
+  // Retry on the next polling tick if usage.jsonl is momentarily busy at boot
+}
 
 let syncTimer = null;
 function scheduleSync() {
@@ -465,15 +469,25 @@ try {
   const watchDir = path.dirname(USAGE_PATH);
   const watchName = path.basename(USAGE_PATH).toLowerCase();
   if (fs.existsSync(watchDir)) {
-    fs.watch(watchDir, (_eventType, filename) => {
+    const watcher = fs.watch(watchDir, (_eventType, filename) => {
       if (!filename || filename.toLowerCase() === watchName) {
         scheduleSync();
       }
+    });
+    watcher.on('error', () => {
+      // Polling interval below keeps syncing if fs.watch emits an error
     });
   }
 } catch {
   // Polling interval below acts as fallback
 }
+
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught exception in telemetry collector:', err);
+});
+process.on('unhandledRejection', (err) => {
+  console.error('Unhandled rejection in telemetry collector:', err);
+});
 
 setInterval(() => {
   try {
@@ -486,8 +500,12 @@ setInterval(() => {
 const server = http.createServer((req, res) => {
   const origin = req.headers.origin;
   res.setHeader('Vary', 'Origin');
-  if (origin === 'null') {
-    res.setHeader('Access-Control-Allow-Origin', 'null');
+  const isAllowedOrigin =
+    origin === 'null' ||
+    origin === 'file://' ||
+    (typeof origin === 'string' && /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(origin));
+  if (isAllowedOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
   } else if (origin) {
     res.writeHead(403);
     res.end();

@@ -38,11 +38,34 @@ Write-Output "Installed wallpaper files to: $targetDir"
 
 $telemetryScript = Join-Path $targetDir 'magpie-telemetry.mjs'
 $vbsLauncher = Join-Path $targetDir 'start-telemetry.vbs'
+$nodePath = (Get-Command node -ErrorAction Stop).Source
 
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-$runValue = "wscript.exe `"$vbsLauncher`""
-Set-ItemProperty -Path $runKey -Name 'HALOFLUX_MagpieTelemetry' -Value $runValue
-Write-Output "Registered logon autostart: HALOFLUX_MagpieTelemetry -> $runValue"
+$taskName = 'HALOFLUX_MagpieTelemetry'
+$taskRegistered = $false
+try {
+  $wscriptPath = Join-Path $env:SystemRoot 'System32\wscript.exe'
+  $action = New-ScheduledTaskAction -Execute $wscriptPath -Argument "//B //Nologo `"$vbsLauncher`"" -WorkingDirectory $targetDir
+  $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+  $trigger.Delay = 'PT10S'
+  $settings = New-ScheduledTaskSettingsSet `
+    -AllowStartIfOnBatteries `
+    -DontStopIfGoingOnBatteries `
+    -StartWhenAvailable `
+    -ExecutionTimeLimit ([TimeSpan]::Zero) `
+    -RestartCount 3 `
+    -RestartInterval (New-TimeSpan -Minutes 1) `
+    -MultipleInstances IgnoreNew
+  $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Limited
+  Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Description 'HALOFLUX local Magpie telemetry collector' -Force | Out-Null
+  Remove-ItemProperty -Path $runKey -Name $taskName -ErrorAction SilentlyContinue
+  $taskRegistered = $true
+  Write-Output "Registered scheduled task: $taskName -> $wscriptPath //B //Nologo `"$vbsLauncher`" (logon +10s, hidden)"
+} catch {
+  $runValue = "wscript.exe `"$vbsLauncher`""
+  Set-ItemProperty -Path $runKey -Name $taskName -Value $runValue
+  Write-Output "Scheduled task unavailable ($($_.Exception.Message)); fell back to HKCU Run -> $runValue"
+}
 
 $existingNode = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
   Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -like '*magpie-telemetry.mjs*' }
@@ -50,7 +73,6 @@ foreach ($proc in $existingNode) {
   Stop-Process -Id $proc.ProcessId -Force -ErrorAction SilentlyContinue
 }
 
-$nodePath = (Get-Command node -ErrorAction Stop).Source
 Start-Process -FilePath $nodePath -ArgumentList @("`"$telemetryScript`"") -WorkingDirectory $targetDir -WindowStyle Hidden
 Start-Sleep -Seconds 2
 
