@@ -1,15 +1,100 @@
 (function () {
   'use strict';
 
+  const COLOR_STORAGE_KEY = 'haloflux_magpie_color_cfg_v1';
+  const DEFAULT_MODEL_COLORS = {
+    gpt: '#ffffff',
+    gemini: '#4285f4',
+    claude: '#d97757',
+    grok: '#b8c0cc',
+  };
+
+  function toHexColor(val, fallback) {
+    if (typeof val !== 'string') return fallback;
+    const s = val.trim();
+    const hex = s.match(/^#?([0-9a-f]{6})$/i);
+    if (hex) return '#' + hex[1].toLowerCase();
+    const parts = s.split(/\s+/).map(Number);
+    if (parts.length >= 3 && parts.every(Number.isFinite)) {
+      const scale = parts[0] <= 1 && parts[1] <= 1 && parts[2] <= 1 ? 255 : 1;
+      const to2 = (v) => Math.max(0, Math.min(255, Math.round(v * scale))).toString(16).padStart(2, '0');
+      return '#' + to2(parts[0]) + to2(parts[1]) + to2(parts[2]);
+    }
+    return fallback;
+  }
+
   const config = {
     enabled: !window.__magpieAutoFallback,
     url: 'http://127.0.0.1:17425/api/magpie/stats',
     pulseOnCall: true,
+    modelColor: false,
+    modelColors: { ...DEFAULT_MODEL_COLORS },
+    previewFamily: 'auto',
+    fromWallpaperEngine: false,
     pollMs: 1500,
     lang: 'zh',
     trafficMinutes: 30,
     matrixHours: 24,
   };
+
+  function effectiveFamily(liveFamily) {
+    if (
+      config.previewFamily === 'gpt' ||
+      config.previewFamily === 'gemini' ||
+      config.previewFamily === 'claude' ||
+      config.previewFamily === 'grok'
+    ) {
+      return config.previewFamily;
+    }
+    if (liveFamily && liveFamily !== 'other') return liveFamily;
+    return 'gemini';
+  }
+
+  function loadStoredColorCfg() {
+    try {
+      const raw = window.localStorage && window.localStorage.getItem(COLOR_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (typeof parsed.modelColor === 'boolean') config.modelColor = parsed.modelColor;
+      if (parsed.modelColors && typeof parsed.modelColors === 'object') {
+        config.modelColors = {
+          gpt: toHexColor(parsed.modelColors.gpt, DEFAULT_MODEL_COLORS.gpt),
+          gemini: toHexColor(parsed.modelColors.gemini, DEFAULT_MODEL_COLORS.gemini),
+          claude: toHexColor(parsed.modelColors.claude, DEFAULT_MODEL_COLORS.claude),
+          grok: toHexColor(parsed.modelColors.grok, DEFAULT_MODEL_COLORS.grok),
+        };
+      }
+    } catch {}
+  }
+
+  function saveStoredColorCfg() {
+    try {
+      if (!window.localStorage) return;
+      window.localStorage.setItem(
+        COLOR_STORAGE_KEY,
+        JSON.stringify({
+          modelColor: !!config.modelColor,
+          modelColors: config.modelColors,
+        })
+      );
+    } catch {}
+  }
+
+  loadStoredColorCfg();
+
+  function detectModelFamily(model) {
+    const s = String(model || '').toLowerCase();
+    if (!s) return 'other';
+    if (/(^|[\/:_-])(gpt|o1|o3|o4|codex|openai)([\/:_.-]|$)/.test(s) || s.includes('gpt-') || s.includes('codex')) {
+      return 'gpt';
+    }
+    if (s.includes('gemini') || s.includes('google')) return 'gemini';
+    if (s.includes('claude') || s.includes('anthropic') || s.includes('sonnet') || s.includes('opus') || s.includes('haiku')) {
+      return 'claude';
+    }
+    if (s.includes('grok') || s.includes('xai')) return 'grok';
+    return 'other';
+  }
 
   function fmtWindowLabel(minutes, lang) {
     if (minutes >= 60 && minutes % 60 === 0) {
@@ -30,6 +115,17 @@
     if (Number.isFinite(tm) && tm >= 10 && tm <= 360) config.trafficMinutes = Math.round(tm);
     const mh = Number(sp.get('matrixHours'));
     if (Number.isFinite(mh) && mh >= 4 && mh <= 24) config.matrixHours = Math.round(mh);
+    const mc = sp.get('modelColor');
+    if (mc === '1' || mc === 'true') config.modelColor = true;
+    else if (mc === '0' || mc === 'false') config.modelColor = false;
+    const cg = sp.get('colorGpt');
+    if (cg) config.modelColors.gpt = toHexColor(cg, config.modelColors.gpt);
+    const cgem = sp.get('colorGemini');
+    if (cgem) config.modelColors.gemini = toHexColor(cgem, config.modelColors.gemini);
+    const ccl = sp.get('colorClaude');
+    if (ccl) config.modelColors.claude = toHexColor(ccl, config.modelColors.claude);
+    const cgr = sp.get('colorGrok');
+    if (cgr) config.modelColors.grok = toHexColor(cgr, config.modelColors.grok);
   } catch {}
 
   const I18N = {
@@ -399,6 +495,58 @@
     if (stSm) stSm.textContent = t.offlineSm(config.url);
   }
 
+  function pushHaloTelemetry(data) {
+    if (typeof window.__haloTelemetry !== 'function') return;
+    if (!config.enabled || !data || !data.ok) {
+      window.__haloTelemetry({
+        active: false,
+        lang: config.lang || 'zh',
+        trafficMinutes: config.trafficMinutes || 30,
+        modelColor: !!config.modelColor,
+        modelColors: { ...config.modelColors },
+        modelFamily: effectiveFamily(lastFamilySeen),
+      });
+      syncBrowserColorUI();
+      return;
+    }
+    const today = data.today || {};
+    const latest = data.latest || null;
+    const recent = Array.isArray(data.recent) ? data.recent : [];
+    const now = Date.now();
+    const ageSec = latest && latest.t ? Math.max(0, (now - new Date(latest.t).getTime()) / 1000) : Infinity;
+    let recentRate = 0;
+    for (let i = recent.length - 1; i >= 0; i--) {
+      const r = recent[i];
+      if (!r || !r.t) continue;
+      if (now - new Date(r.t).getTime() <= 60000) recentRate++;
+    }
+    const latestModel = latest ? (latest.model || '') : '';
+    const family = detectModelFamily(latestModel);
+    window.__haloTelemetry({
+      active: true,
+      lang: config.lang || 'zh',
+      trafficMinutes: config.trafficMinutes || 30,
+      modelColor: !!config.modelColor,
+      modelColors: { ...config.modelColors },
+      modelFamily: effectiveFamily(family),
+      latestModel,
+      ageSec,
+      tokPerSec: latest && ageSec < 60 ? (Number(latest.tokPerSec) || 0) : 0,
+      avgTokPerSec: Number(today.avgTokPerSec) || 0,
+      recentRate,
+      cacheHitRatio: Number(today.cacheHitRatio) || 0,
+      latestTotal: latest ? (Number(latest.total) || 0) : 0,
+      latestOutput: latest ? ((Number(latest.out) || 0) + (Number(latest.reasoning) || 0)) : 0,
+      latestStatus: latest ? (Number(latest.status) || 200) : 200,
+      todayRequests: Number(today.requests) || 0,
+      todayTotal: Number(today.total) || 0,
+      models: Array.isArray(data.models) ? data.models.slice(0, 6) : [],
+      minuteSeries: Array.isArray(data.minuteSeries) ? data.minuteSeries.slice(-16) : [],
+      recent: recent.slice(-6),
+    });
+    syncBrowserColorUI(family);
+  }
+
   async function pollOnce() {
     if (!config.enabled || window.__wpPaused || inFlight) return;
     inFlight = true;
@@ -415,9 +563,10 @@
       if (!data || !data.ok || data.fileExists === false) throw new Error('Usage data unavailable');
       window.__magpieActive = true;
       renderSnapshot(data);
+      pushHaloTelemetry(data);
       if (lastSeq !== null && data.seq > lastSeq && config.pulseOnCall) {
         if (typeof window.__haloPulse === 'function') {
-          window.__haloPulse(data.latest);
+          window.__haloPulse(data.latest, data);
         }
       }
       if (lastSeq !== null && data.seq > lastSeq) {
@@ -428,6 +577,7 @@
       if (!lastSnapshot && !window.__magpieAutoFallback) {
         window.__magpieActive = true;
         renderOffline();
+        pushHaloTelemetry(null);
       }
     } finally {
       if (abortTimer) clearTimeout(abortTimer);
@@ -445,6 +595,7 @@
       lastSnapshot = null;
       lastSeq = null;
       restoreOriginals();
+      pushHaloTelemetry(null);
       return;
     }
     pollOnce();
@@ -454,9 +605,27 @@
   window.__magpieHud = {
     configure(next) {
       if (!next) return;
+      const prevEnabled = config.enabled;
+      const prevUrl = config.url;
+      const prevTraffic = config.trafficMinutes;
+      const prevMatrix = config.matrixHours;
+      const prevLang = config.lang;
+
+      if (next.fromWallpaperEngine === true) config.fromWallpaperEngine = true;
       if (typeof next.enabled === 'boolean') config.enabled = next.enabled;
       if (typeof next.url === 'string' && next.url.trim()) config.url = next.url.trim();
       if (typeof next.pulseOnCall === 'boolean') config.pulseOnCall = next.pulseOnCall;
+      if (next.fromWallpaperEngine === true) {
+        if (typeof next.modelColor === 'boolean') config.modelColor = next.modelColor;
+        if (next.modelColors && typeof next.modelColors === 'object') {
+          config.modelColors = {
+            gpt: toHexColor(next.modelColors.gpt, config.modelColors.gpt),
+            gemini: toHexColor(next.modelColors.gemini, config.modelColors.gemini),
+            claude: toHexColor(next.modelColors.claude, config.modelColors.claude),
+            grok: toHexColor(next.modelColors.grok, config.modelColors.grok),
+          };
+        }
+      }
       if (next.lang === 'zh' || next.lang === 'en') config.lang = next.lang;
       if (Number.isFinite(Number(next.trafficMinutes)) && Number(next.trafficMinutes) >= 10) {
         config.trafficMinutes = Math.round(Number(next.trafficMinutes));
@@ -464,8 +633,61 @@
       if (Number.isFinite(Number(next.matrixHours)) && Number(next.matrixHours) >= 4) {
         config.matrixHours = Math.round(Number(next.matrixHours));
       }
-      if (config.enabled && lastSnapshot) renderSnapshot(lastSnapshot);
-      restartPolling();
+
+      const pollChanged =
+        prevEnabled !== config.enabled ||
+        prevUrl !== config.url ||
+        prevTraffic !== config.trafficMinutes ||
+        prevMatrix !== config.matrixHours;
+      const uiChanged = pollChanged || prevLang !== config.lang;
+
+      if (config.enabled && lastSnapshot) {
+        if (uiChanged) renderSnapshot(lastSnapshot);
+        pushHaloTelemetry(lastSnapshot);
+      } else {
+        pushHaloTelemetry(null);
+      }
+      syncBrowserColorUI();
+      if (pollChanged) restartPolling();
+    },
+    getColorConfig() {
+      return {
+        modelColor: !!config.modelColor,
+        modelColors: { ...config.modelColors },
+        previewFamily: config.previewFamily,
+        activeFamily: effectiveFamily(lastFamilySeen),
+        liveFamily: lastFamilySeen,
+      };
+    },
+    setColorConfig(patch) {
+      if (!patch || typeof patch !== 'object') return;
+      if (typeof patch.modelColor === 'boolean') config.modelColor = patch.modelColor;
+      if (patch.modelColors && typeof patch.modelColors === 'object') {
+        config.modelColors = {
+          gpt: toHexColor(patch.modelColors.gpt, config.modelColors.gpt),
+          gemini: toHexColor(patch.modelColors.gemini, config.modelColors.gemini),
+          claude: toHexColor(patch.modelColors.claude, config.modelColors.claude),
+          grok: toHexColor(patch.modelColors.grok, config.modelColors.grok),
+        };
+      }
+      if (
+        patch.previewFamily === 'auto' ||
+        patch.previewFamily === 'gpt' ||
+        patch.previewFamily === 'gemini' ||
+        patch.previewFamily === 'claude' ||
+        patch.previewFamily === 'grok'
+      ) {
+        config.previewFamily = patch.previewFamily;
+      }
+      saveStoredColorCfg();
+      pushHaloTelemetry(config.enabled && lastSnapshot ? lastSnapshot : null);
+      syncBrowserColorUI();
+    },
+    resetColors() {
+      config.modelColors = { ...DEFAULT_MODEL_COLORS };
+      saveStoredColorCfg();
+      pushHaloTelemetry(config.enabled && lastSnapshot ? lastSnapshot : null);
+      syncBrowserColorUI();
     },
     refresh: pollOnce,
   };
@@ -744,9 +966,183 @@
     }
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', restartPolling);
-  } else {
+  let colorUi = null;
+  let lastFamilySeen = 'other';
+
+  function initBrowserColorUI() {
+    if (colorUi || !document.body) return;
+    const style = document.createElement('style');
+    style.textContent = `
+      .mh-color-wrap{position:fixed;top:10px;right:14px;z-index:9999;font-family:${CANVAS_FONT};font-size:11px;color:#e6e9f2;cursor:auto;user-select:none}
+      .mh-color-wrap *{box-sizing:border-box}
+      .mh-color-btn{display:flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid rgba(255,255,255,.22);background:rgba(12,13,17,.82);color:#e4e8f2;border-radius:4px;cursor:pointer;backdrop-filter:blur(8px);opacity:.84;transition:opacity .18s,border-color .18s;letter-spacing:.4px}
+      .mh-color-btn:hover,.mh-color-wrap.open .mh-color-btn{opacity:1;border-color:rgba(255,255,255,.45)}
+      .mh-color-dot{width:8px;height:8px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:#8f96a6}
+      .mh-color-pop{display:none;margin-top:6px;width:244px;padding:10px 11px;border:1px solid rgba(255,255,255,.18);background:rgba(11,12,16,.94);border-radius:6px;backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.55)}
+      .mh-color-wrap.open .mh-color-pop{display:block}
+      .mh-color-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.1)}
+      .mh-color-toggle{display:flex;align-items:center;gap:6px;cursor:pointer;color:#eef1f8;font-weight:600}
+      .mh-color-toggle input{cursor:pointer;accent-color:#5b9bff}
+      .mh-color-fam{font-size:10px;color:#98e0cf;text-transform:uppercase}
+      .mh-color-rows{display:flex;flex-direction:column;gap:6px;transition:opacity .15s}
+      .mh-color-rows.off{opacity:.42;pointer-events:none}
+      .mh-color-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px;border-radius:3px}
+      .mh-color-row.act{background:rgba(255,255,255,.07)}
+      .mh-color-row .mh-fam-btn{background:none;border:0;padding:0;color:#c7cddb;font:inherit;font-size:11px;letter-spacing:.3px;cursor:pointer;text-align:left}
+      .mh-color-row.act .mh-fam-btn{color:#fff;font-weight:700}
+      .mh-color-row .mh-fam-btn:hover{color:#fff;text-decoration:underline}
+      .mh-color-ctrl{display:flex;align-items:center;gap:6px}
+      .mh-color-hex{font-size:10px;color:#8a91a2;width:54px;text-align:right;text-transform:uppercase}
+      .mh-color-row input[type=color]{width:26px;height:18px;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:3px;background:transparent;cursor:pointer}
+      .mh-color-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:9px;padding-top:7px;border-top:1px solid rgba(255,255,255,.08)}
+      .mh-color-reset{padding:2px 8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#bfc6d6;border-radius:3px;font-size:10px;cursor:pointer;font-family:inherit}
+      .mh-color-reset:hover,.mh-color-reset.on{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35)}
+    `;
+    document.head.appendChild(style);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'mh-color-wrap';
+    wrap.innerHTML = `
+      <button type="button" class="mh-color-btn" id="mhColorBtn">
+        <span class="mh-color-dot" id="mhColorDot"></span>
+        <span id="mhColorBtnTxt">光环配色</span>
+      </button>
+      <div class="mh-color-pop" id="mhColorPop">
+        <div class="mh-color-head">
+          <label class="mh-color-toggle"><input type="checkbox" id="mhColorEn"><span id="mhColorEnTxt">模型光环染色</span></label>
+          <span class="mh-color-fam" id="mhColorFam">--</span>
+        </div>
+        <div class="mh-color-rows" id="mhColorRows">
+          <div class="mh-color-row" data-fam="gpt"><button type="button" class="mh-fam-btn" data-fam="gpt" title="点击预览 GPT 配色">GPT</button><div class="mh-color-ctrl"><span class="mh-color-hex" id="mhHexGpt"></span><input type="color" id="mhColGpt" data-fam="gpt"></div></div>
+          <div class="mh-color-row" data-fam="gemini"><button type="button" class="mh-fam-btn" data-fam="gemini" title="点击预览 Gemini 配色">Gemini</button><div class="mh-color-ctrl"><span class="mh-color-hex" id="mhHexGemini"></span><input type="color" id="mhColGemini" data-fam="gemini"></div></div>
+          <div class="mh-color-row" data-fam="claude"><button type="button" class="mh-fam-btn" data-fam="claude" title="点击预览 Claude 配色">Claude</button><div class="mh-color-ctrl"><span class="mh-color-hex" id="mhHexClaude"></span><input type="color" id="mhColClaude" data-fam="claude"></div></div>
+          <div class="mh-color-row" data-fam="grok"><button type="button" class="mh-fam-btn" data-fam="grok" title="点击预览 Grok 配色">Grok</button><div class="mh-color-ctrl"><span class="mh-color-hex" id="mhHexGrok"></span><input type="color" id="mhColGrok" data-fam="grok"></div></div>
+        </div>
+        <div class="mh-color-foot">
+          <button type="button" class="mh-color-reset" id="mhColorAuto">跟随实时模型</button>
+          <button type="button" class="mh-color-reset" id="mhColorReset">重置默认</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+
+    const btn = wrap.querySelector('#mhColorBtn');
+    const enEl = wrap.querySelector('#mhColorEn');
+    const rowsEl = wrap.querySelector('#mhColorRows');
+    const famEl = wrap.querySelector('#mhColorFam');
+    const dotEl = wrap.querySelector('#mhColorDot');
+    const autoBtn = wrap.querySelector('#mhColorAuto');
+    const resetBtn = wrap.querySelector('#mhColorReset');
+    const inputs = {
+      gpt: wrap.querySelector('#mhColGpt'),
+      gemini: wrap.querySelector('#mhColGemini'),
+      claude: wrap.querySelector('#mhColClaude'),
+      grok: wrap.querySelector('#mhColGrok'),
+    };
+    const hexes = {
+      gpt: wrap.querySelector('#mhHexGpt'),
+      gemini: wrap.querySelector('#mhHexGemini'),
+      claude: wrap.querySelector('#mhHexClaude'),
+      grok: wrap.querySelector('#mhHexGrok'),
+    };
+    const rowEls = {
+      gpt: wrap.querySelector('.mh-color-row[data-fam="gpt"]'),
+      gemini: wrap.querySelector('.mh-color-row[data-fam="gemini"]'),
+      claude: wrap.querySelector('.mh-color-row[data-fam="claude"]'),
+      grok: wrap.querySelector('.mh-color-row[data-fam="grok"]'),
+    };
+
+    ['pointerdown', 'click', 'dblclick', 'touchend'].forEach((ev) => {
+      wrap.addEventListener(ev, (e) => e.stopPropagation());
+    });
+    btn.addEventListener('click', () => {
+      wrap.classList.toggle('open');
+    });
+    document.addEventListener('click', () => {
+      wrap.classList.remove('open');
+    });
+
+    enEl.addEventListener('change', () => {
+      window.__magpieHud.setColorConfig({ modelColor: !!enEl.checked });
+    });
+
+    Object.keys(inputs).forEach((fam) => {
+      inputs[fam].addEventListener('input', () => {
+        window.__magpieHud.setColorConfig({
+          modelColor: true,
+          previewFamily: config.enabled && lastSnapshot ? config.previewFamily : fam,
+          modelColors: { [fam]: inputs[fam].value },
+        });
+      });
+    });
+
+    wrap.querySelectorAll('.mh-fam-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        window.__magpieHud.setColorConfig({ modelColor: true, previewFamily: b.dataset.fam });
+      });
+    });
+
+    autoBtn.addEventListener('click', () => {
+      window.__magpieHud.setColorConfig({ previewFamily: 'auto' });
+    });
+
+    resetBtn.addEventListener('click', () => {
+      window.__magpieHud.resetColors();
+    });
+
+    colorUi = { wrap, enEl, rowsEl, famEl, dotEl, autoBtn, inputs, hexes, rowEls };
+  }
+
+  function syncBrowserColorUI(family) {
+    if (family) lastFamilySeen = family;
+    if (!colorUi) initBrowserColorUI();
+    if (colorUi) {
+      const show = !config.fromWallpaperEngine;
+      colorUi.wrap.style.display = show ? '' : 'none';
+      if (show) {
+        const isEn = config.lang === 'en';
+        const btnTxt = colorUi.wrap.querySelector('#mhColorBtnTxt');
+        const enTxt = colorUi.wrap.querySelector('#mhColorEnTxt');
+        const resetTxt = colorUi.wrap.querySelector('#mhColorReset');
+        if (btnTxt) btnTxt.textContent = isEn ? 'HALO COLOR' : '光环配色';
+        if (enTxt) enTxt.textContent = isEn ? 'Model Halo Tint' : '模型光环染色';
+        if (resetTxt) resetTxt.textContent = isEn ? 'Reset' : '重置默认';
+        colorUi.autoBtn.textContent = isEn ? 'Follow Live' : '跟随实时模型';
+        colorUi.autoBtn.classList.toggle('on', config.previewFamily === 'auto');
+
+        const activeFam = effectiveFamily(lastFamilySeen);
+        colorUi.enEl.checked = !!config.modelColor;
+        colorUi.rowsEl.classList.toggle('off', !config.modelColor);
+        colorUi.famEl.textContent = activeFam.toUpperCase();
+        const activeHex =
+          config.modelColor && config.modelColors[activeFam]
+            ? config.modelColors[activeFam]
+            : '#8f96a6';
+        colorUi.dotEl.style.background = activeHex;
+
+        ['gpt', 'gemini', 'claude', 'grok'].forEach((fam) => {
+          const hex = toHexColor(config.modelColors[fam], DEFAULT_MODEL_COLORS[fam]);
+          if (colorUi.inputs[fam].value !== hex) colorUi.inputs[fam].value = hex;
+          colorUi.hexes[fam].textContent = hex;
+          colorUi.rowEls[fam].classList.toggle('act', !!config.modelColor && activeFam === fam);
+        });
+      }
+    }
+    try {
+      window.dispatchEvent(new CustomEvent('magpie-color-change'));
+    } catch {}
+  }
+
+  function bootMagpieHud() {
+    initBrowserColorUI();
+    pushHaloTelemetry(lastSnapshot);
+    syncBrowserColorUI();
     restartPolling();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootMagpieHud);
+  } else {
+    bootMagpieHud();
   }
 })();

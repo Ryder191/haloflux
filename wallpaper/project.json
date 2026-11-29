@@ -92,7 +92,7 @@
 				"order": 107,
 				"text": "扫描线质感",
 				"type": "bool",
-				"value": true
+				"value": false
 			},
 			"schemecolor": {
 				"order": 0,
@@ -202,6 +202,45 @@
 				"text": "模型活跃矩阵区间",
 				"type": "combo",
 				"value": "24"
+			},
+			"magpie_model_color": {
+				"index": 18,
+				"order": 118,
+				"text": "模型光环染色",
+				"type": "bool",
+				"value": false
+			},
+			"color_gpt": {
+				"condition": "magpie_model_color.value == true",
+				"index": 19,
+				"order": 119,
+				"text": "GPT 光环颜色",
+				"type": "color",
+				"value": "1 1 1"
+			},
+			"color_gemini": {
+				"condition": "magpie_model_color.value == true",
+				"index": 20,
+				"order": 120,
+				"text": "Gemini 光环颜色",
+				"type": "color",
+				"value": "0.26 0.52 0.96"
+			},
+			"color_claude": {
+				"condition": "magpie_model_color.value == true",
+				"index": 21,
+				"order": 121,
+				"text": "Claude 光环颜色",
+				"type": "color",
+				"value": "0.85 0.47 0.34"
+			},
+			"color_grok": {
+				"condition": "magpie_model_color.value == true",
+				"index": 22,
+				"order": 122,
+				"text": "Grok 光环颜色",
+				"type": "color",
+				"value": "0.72 0.75 0.80"
 			}
 		}
 	},
