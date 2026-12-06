@@ -78,6 +78,7 @@ Projects built on HALOFLUX by the community, maintained by their own authors (no
 - **[dsh-haloflux](https://github.com/Ke-wood/dsh-haloflux)** by [@Ke-wood](https://github.com/Ke-wood): a DeepSeek Harness (DSH) plugin that turns HALOFLUX into a live background driven by the current agent session, with a settings page.
   - ↳ **[Michael-ZAG/dsh-haloflux](https://github.com/Michael-ZAG/dsh-haloflux)**: a community improved version of Ke-wood's plugin (based on v0.7.1) with a reworked HUD layout and better stability, maintained by its own author.
 - **[spake404/haloflux](https://github.com/spake404/haloflux)** by [@spake404](https://github.com/spake404): *HALOFLUX · Magpie Edition* — a derivative that drives the halo from real local AI token usage (local read-only collector, live HUD, model-based tinting) and adds rendering / Wallpaper Engine performance work. It needs Node.js for the collector, so it is distributed as a separate build and is not merged into the zero-dependency core here.
+- **[haloflux-local-usage](https://github.com/PersonalAccount223/haloflux-local-usage)** by [@PersonalAccount223](https://github.com/PersonalAccount223): a Windows Wallpaper Engine edition that drives the halo from local Codex and Antigravity usage and shows token, latency, and output speed data.
 
 ## Credits
 
@@ -175,6 +176,7 @@ Steam 创意工坊（Wallpaper Engine 壁纸）：审核中。现在可以先手
 - **[dsh-haloflux](https://github.com/Ke-wood/dsh-haloflux)**，作者 [@Ke-wood](https://github.com/Ke-wood)：DeepSeek Harness（DSH）插件，把 HALOFLUX 变成随当前会话实时变化的背景，并带设置页。
   - ↳ **[Michael-ZAG/dsh-haloflux](https://github.com/Michael-ZAG/dsh-haloflux)**：Ke-wood 版的社区改进版（基于 v0.7.1），重做了 HUD 布局并增强了稳定性，由其作者独立维护。
 - **[spake404/haloflux](https://github.com/spake404/haloflux)**，作者 [@spake404](https://github.com/spake404)：*HALOFLUX · Magpie Edition*，让光环跟随本机真实 AI token 消耗变化（本地只读采集器、实时 HUD、按模型染色），并做了渲染和 Wallpaper Engine 性能优化。它需要 Node.js 运行采集器，所以作为独立版本发布，不合并进这里的零依赖主干。
+- **[haloflux-local-usage](https://github.com/PersonalAccount223/haloflux-local-usage)**，作者 [@PersonalAccount223](https://github.com/PersonalAccount223)：Windows Wallpaper Engine 版，光环随本机 Codex 和 Antigravity 的用量变化，并显示 Token、延迟和输出速率。
 
 ### 致谢
 
