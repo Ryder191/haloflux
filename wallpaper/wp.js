@@ -29,6 +29,7 @@
   };
   const P = { ...DEFAULTS };
   let wired = false;
+  let muted = false;
 
   function hasFn(n) { return typeof window[n] === 'function'; }
 
@@ -69,7 +70,7 @@
   /* ---------- 音乐 ---------- */
   function applyAudio() {
     if (!window.__bgm) return;
-    window.__bgm.set(P.music);
+    window.__bgm.set(P.music && !muted);
     window.__bgm.setVol(P.volume);
   }
 
@@ -101,6 +102,7 @@
       else if (P.music && window.__bgm) window.__bgm.kick();
     },
     setAudioMuted(m) {
+      muted = !!m;
       if (!window.__bgm) return;
       if (m) window.__bgm.set(false);
       else if (P.music) { window.__bgm.set(true); window.__bgm.setVol(P.volume); }
