@@ -1626,10 +1626,11 @@ document.addEventListener('keydown', e => {
 // ---- initial state: ?preset=a|b in the URL wins, otherwise the last saved session ----
 (function initCfg() {
   const q = (new URLSearchParams(location.search).get('preset') || '').toUpperCase();
+  const asked = PRESETS[q] ? q : null;
   const saved = lsGet();
-  const name = PRESETS[q] ? q : saved && PRESETS[saved.preset] ? saved.preset : PRESETS.MINE ? 'MINE' : 'B';
+  const name = asked || (saved && PRESETS[saved.preset] ? saved.preset : PRESETS.MINE ? 'MINE' : 'B');
   curPreset = name;
-  const src = saved && saved.preset === name ? { ...PRESETS[name], ...saved.values } : PRESETS[name];
+  const src = !asked && saved && saved.preset === name ? { ...PRESETS[name], ...saved.values } : PRESETS[name];
   for (const k in PRESETS[name]) setParam(k, src[k], true);
   if (location.hash === '#console') panel.classList.add('open');
   syncPanel();
