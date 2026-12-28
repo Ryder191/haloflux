@@ -7,7 +7,7 @@ Original project: <https://github.com/Ryder191/haloflux>
 
 ## Download
 
-**[HALOFLUX-INTERACTIVE-wallpaper.zip](./HALOFLUX-INTERACTIVE-wallpaper.zip)** (Wallpaper Engine web wallpaper, about 8.4 MB)
+**[HALOFLUX-INTERACTIVE-wallpaper.zip](https://github.com/ICE-point-19/haloflux-interactive/blob/main/HALOFLUX-INTERACTIVE-wallpaper.zip)** (Wallpaper Engine web wallpaper, about 8.4 MB). The zip is distributed from the author's repository [ICE-point-19/haloflux-interactive](https://github.com/ICE-point-19/haloflux-interactive); the upstream HALOFLUX repository stays text-only.
 
 The zip contains `project.json`, `index.html`, `wp-interactive.js`, the audio file, preview, license and 安装与发布说明.md. Extract it and keep the `HALOFLUX-INTERACTIVE` folder intact.
 
@@ -27,7 +27,7 @@ Wallpaper Engine only sends mouse movement, left clicks and left-button drags to
 
 ## Install (Wallpaper Engine)
 
-1. Unzip `HALOFLUX-INTERACTIVE-wallpaper.zip`.
+1. Download `HALOFLUX-INTERACTIVE-wallpaper.zip` from [ICE-point-19/haloflux-interactive](https://github.com/ICE-point-19/haloflux-interactive) and unzip it.
 2. Put the whole `HALOFLUX-INTERACTIVE` folder in `...\wallpaper_engine\projects\myprojects\`.
 3. Fully quit and restart Wallpaper Engine, then pick **HALOFLUX · INTERACTIVE** under Installed.
 4. Optional: right-click the wallpaper in Wallpaper Engine to change its properties (action switches, rates, music, HUD).
@@ -47,7 +47,7 @@ For a quick look without Wallpaper Engine, open `index.html` from the extracted 
 
 这是基于 **HALOFLUX by Ryder191（RYDER CODE / Ms MAIKEBAIs CAT）** 制作的交互改版，不是原作者的原版作品，沿用非商业许可 **PolyForm Noncommercial 1.0.0**。
 
-- 下载：本仓库根目录的 `HALOFLUX-INTERACTIVE-wallpaper.zip`（Wallpaper Engine 壁纸包，约 8.4 MB）。
+- 下载：壁纸包 `HALOFLUX-INTERACTIVE-wallpaper.zip`（约 8.4 MB）由作者仓库 [ICE-point-19/haloflux-interactive](https://github.com/ICE-point-19/haloflux-interactive) 发布，本仓库只保留文字说明与链接。
 - 默认只有圆环缓慢自转；左下角 ACTIONS 可分别开启/关闭：① 疾转、② 彗星、③ 光束、④ 星流、⑤ 数据、⑥ 运镜。
 - 鼠标移动是视差；短按左键是脉冲；按住不动约 0.32 秒蓄能、松开是强化共振；按住拖动可手动旋转圆环。
 - 手机浏览器自动切换为移动端布局：单指点按脉冲、长按蓄能、拖动旋转；可用 3×2 大按钮和三根纵向滑杆。
