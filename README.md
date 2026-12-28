@@ -79,6 +79,7 @@ Projects built on HALOFLUX by the community, maintained by their own authors (no
   - ↳ **[Michael-ZAG/dsh-haloflux](https://github.com/Michael-ZAG/dsh-haloflux)**: a community improved version of Ke-wood's plugin (based on v0.7.1) with a reworked HUD layout and better stability, maintained by its own author.
 - **[spake404/haloflux](https://github.com/spake404/haloflux)** by [@spake404](https://github.com/spake404): *HALOFLUX · Magpie Edition* — a derivative that drives the halo from real local AI token usage (local read-only collector, live HUD, model-based tinting) and adds rendering / Wallpaper Engine performance work. It needs Node.js for the collector, so it is distributed as a separate build and is not merged into the zero-dependency core here.
   - ↳ **[haloflux-local-usage](https://github.com/PersonalAccount223/haloflux-local-usage)** by [@PersonalAccount223](https://github.com/PersonalAccount223): built on the Magpie Edition — a Windows Wallpaper Engine edition that drives the halo from local Codex and Antigravity usage and shows token, latency, and output speed data, maintained by its own author.
+- **[ICE-point-19/haloflux-interactive](https://github.com/ICE-point-19/haloflux-interactive)** by [@ICE-point-19](https://github.com/ICE-point-19): *HALOFLUX · INTERACTIVE* — a community-modified wallpaper edition with six independent manual action switches (spin, comet, beam, star stream, data, camera), adjustable rates, and pointer/touch pulse, charge-release and drag-to-rotate interactions. Distributed separately from the zero-dependency core here.
 
 ## Credits
 
@@ -178,6 +179,7 @@ Steam 创意工坊（Wallpaper Engine 壁纸）：审核中。现在可以先手
 - **[spake404/haloflux](https://github.com/spake404/haloflux)**，作者 [@spake404](https://github.com/spake404)：*HALOFLUX · Magpie Edition*，让光环跟随本机真实 AI token 消耗变化（本地只读采集器、实时 HUD、按模型染色），并做了渲染和 Wallpaper Engine 性能优化。它需要 Node.js 运行采集器，所以作为独立版本发布，不合并进这里的零依赖主干。
   - ↳ **[haloflux-local-usage](https://github.com/PersonalAccount223/haloflux-local-usage)**，作者 [@PersonalAccount223](https://github.com/PersonalAccount223)：基于 Magpie 版修改的 Windows Wallpaper Engine 版，光环随本机 Codex 和 Antigravity 的用量变化，并显示 Token、延迟和输出速率，由其作者独立维护。
 
+- **[ICE-point-19/haloflux-interactive](https://github.com/ICE-point-19/haloflux-interactive)**，作者 [@ICE-point-19](https://github.com/ICE-point-19)：*HALOFLUX · INTERACTIVE*，交互改版：默认只有缓慢自转的圆环，提供六个可独立开关的手动动作（疾转、彗星、光束、星流、数据、运镜）、可调速率，以及鼠标/触控的脉冲、蓄能释放和拖动旋转；以独立改版形式发布，不合并进这里的零依赖主干。
 ### 致谢
 
 音乐：The Cynic Project（cynicmusic）的 **"Synthwave 421k"**，出自 *Pixelsphere* 原声，以 **CC0** 协议发布于 [OpenGameArt](https://opengameart.org/users/cynicmusic)。
